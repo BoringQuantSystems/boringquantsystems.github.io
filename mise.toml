@@ -1,0 +1,6 @@
+[tools]
+node = "26.14.0"
+
+[tasks.check]
+description = "Test the order book and check the syntax of every script"
+run = ["node tests/book.js", "for f in docs/*.js; do node --check \"$f\" || exit 1; done"]

@@ -19,12 +19,12 @@ order book that runs in the browser.
 ## Check it
 
 ```
-node tests/book.js
+mise run check
 python3 -m http.server -d docs
 ```
 
-The test sends 200,000 random events to the order book and compares every trade with a slow, separate
-version of the rules.
+The check runs `tests/book.js` and reads every script for syntax errors. The test sends 200,000
+random events to the order book and compares every trade with a slow, separate version of the rules.
 
 ## Pages
 
