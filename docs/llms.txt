@@ -2,13 +2,17 @@
 
 > Boring on purpose. Deterministic infrastructure for non-deterministic systems.
 
-## Engines
+## nanobook
 
-- [nanobook](https://github.com/BoringQuantSystems/nanobook): an order book and backtests, in Rust
+- [nanobook](https://github.com/BoringQuantSystems/nanobook): the order book and the portfolio, in Rust ([docs](https://docs.rs/nanobook))
+- [proofs](https://github.com/BoringQuantSystems/nanobook/tree/main/verification/lean): eleven matching rules, proved in Lean
+- [nanobook-python](https://github.com/BoringQuantSystems/nanobook/tree/main/python): target weights in, holdings and returns out
+- [nanobook-risk](https://github.com/BoringQuantSystems/nanobook/tree/main/risk): checks an order before it leaves
+- [nanobook-broker](https://github.com/BoringQuantSystems/nanobook/tree/main/broker): one interface for Interactive Brokers and Binance
+- [nanobook-rebalancer](https://github.com/BoringQuantSystems/nanobook/tree/main/rebalancer): from target weights to real orders
 
 ## Sites
 
 - [machine-made](https://machine-made.github.io/)
 - [openfluids](https://openfluids.github.io/)
-- [BoringQuantSystems](https://boringquantsystems.github.io/)
 - [type](https://machine-made.github.io/type/)

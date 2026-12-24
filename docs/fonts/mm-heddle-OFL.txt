@@ -1,4 +1,4 @@
-Copyright 2026 The machine-made Weft Project Authors (https://github.com/machine-made/type),
+Copyright 2026 The machine-made Heddle Project Authors (https://github.com/machine-made/type),
 with Reserved Font Name "machine-made".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
