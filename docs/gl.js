@@ -42,7 +42,7 @@ void main(){float d=distance(eye,W),f=1.-.8*smoothstep(fog.x,fog.y,d);vec3 c;flo
  if(mode==0){vec3 v=normalize(eye-W);float q=1.-abs(dot(normalize(N),v));float y=O.y*contour,e=fwidth(y);float l=(1.-smoothstep(0.,1.4*e+.05,abs(fract(y)-.5)))*(1.-smoothstep(.35,.8,e));
   k=(.035+.55*pow(q,2.6)+.13*l)*A;c=mix(DEEP,ICE,clamp(q*1.1+.2*l,0.,1.));}
  else if(mode==1){k=A;c=mix(DEEP,ICE,clamp(A*1.6,0.,1.));}
- else if(mode==2){vec2 g=gl_PointCoord-.5;k=smoothstep(.5,.12,length(g));c=ICE;k*=.75;}
+ else if(mode==2){vec2 g=gl_PointCoord-.5;k=1.-smoothstep(.12,.5,length(g));c=ICE;k*=.75;}
  else{float col=N.x*cloth.x,row=head-N.y;vec2 s=texture(tex,vec2(N.x,row/cloth.y)).rg;float fd=1.-smoothstep(.28,.7,max(fwidth(col),fwidth(row)));
   float wf=mix(.72,1.-pow(abs(fract(row)*2.-1.),2.),fd),wp=mix(.5,1.-pow(abs(fract(col)*2.-1.),2.),fd);
   k=mix(.12*wp+.03,1.15*wf,s.r);c=mix(mix(DEEP,ICE,.35+.65*s.r),RED*1.25,s.g);k*=(1.-smoothstep(125.,182.,N.y))*A;}
@@ -62,6 +62,7 @@ function makeRenderer(){
  const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'});if(!gl)return null;
  const hf=!!gl.getExtension('EXT_color_buffer_float')||!!gl.getExtension('EXT_color_buffer_half_float'),IF=hf?gl.RGBA16F:gl.RGBA8,TY=hf?gl.HALF_FLOAT:gl.UNSIGNED_BYTE;
  const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
+ const can=[IF,gl.DEPTH_COMPONENT24].map(f=>[...gl.getInternalformatParameter(gl.RENDERBUFFER,f,gl.SAMPLES)||[]]),samples=n=>Math.max(0,...can[0].filter(c=>c<=n&&can[1].includes(c))),max=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
  const S=prog(VS,FS),B=prog(QV,BL),C=prog(QV,CO),empty=gl.createVertexArray();
  const buf=(data,dyn)=>{const vao=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);const d=data instanceof Float32Array?data:new Float32Array(data);gl.bufferData(gl.ARRAY_BUFFER,d,dyn?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);[[3,0],[3,12],[1,24],[1,28]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o)});gl.bindVertexArray(null);return{vao,b,n:d.length/8}};
  const mesh=g=>({T:g.T.length&&buf(g.T),L:g.L.length&&buf(g.L),P:g.P.length&&buf(g.P)});
@@ -69,8 +70,8 @@ function makeRenderer(){
  const tex=(w,h,t,f)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,IF,w,h,0,gl.RGBA,TY,null);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x,0);return{x,fb,w,h}};
  const sets=new Map(),drop=s=>{for(const k of['r','a','b','c','d'])gl.deleteTexture(s[k].x),gl.deleteFramebuffer(s[k].fb);gl.deleteRenderbuffer(s.rb);if(s.z)gl.deleteRenderbuffer(s.z);gl.deleteFramebuffer(s.ms)};
  const target=(w,h,deep,ns=4)=>{const k=w+'x'+h+(deep?'d':'')+ns;if(sets.has(k)){const s=sets.get(k);sets.delete(k);sets.set(k,s);return s}if(sets.size>3){const[k0,s0]=sets.entries().next().value;drop(s0);sets.delete(k0)}
-  const ms=gl.createFramebuffer(),rb=gl.createRenderbuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,Math.min(ns,gl.getParameter(gl.MAX_SAMPLES)),IF,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,rb);
-  let z=null;if(deep){z=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,z);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,Math.min(ns,gl.getParameter(gl.MAX_SAMPLES)),gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,z)}
+  const ms=gl.createFramebuffer(),rb=gl.createRenderbuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples(ns),IF,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,rb);
+  let z=null;if(deep){z=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,z);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples(ns),gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,z)}
   const q=(n)=>[Math.max(2,w>>n),Math.max(2,h>>n)],s={ms,rb,z,r:tex(w,h),a:tex(...q(2)),b:tex(...q(2)),c:tex(...q(4)),d:tex(...q(4))};sets.set(k,s);return s};
  const pass=(P,dst,srcs,set)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.fb:null);gl.viewport(0,0,dst?dst.w:set.w,dst?dst.h:set.h);gl.useProgram(P.p);srcs.forEach(([n,x],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(P.u[n],i)});if(set.d)gl.uniform2f(P.u.d,...set.d);if(P.u.s)gl.uniform2f(P.u.s,1,1);if(P.u.sd)gl.uniform1f(P.u.sd,set.sd||0);gl.drawArrays(gl.TRIANGLES,0,3)};
  /* items: [{m:mesh, M:matrix, gain}] ; result is copied to a 2D canvas */
@@ -80,6 +81,6 @@ function makeRenderer(){
   gl.disable(gl.BLEND);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,s.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,s.r.fb);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindVertexArray(empty);
   pass(B,s.a,[['t',s.r.x]],{d:[2/w,2/h]});pass(B,s.b,[['t',s.a.x]],{d:[1/s.a.w,0]});pass(B,s.a,[['t',s.b.x]],{d:[0,1/s.a.h]});pass(B,s.c,[['t',s.a.x]],{d:[1/s.a.w,1/s.a.h]});pass(B,s.d,[['t',s.c.x]],{d:[1.4/s.c.w,0]});pass(B,s.c,[['t',s.d.x]],{d:[0,1.4/s.c.h]});
   pass(C,null,[['t',s.r.x],['b',s.a.x],['b2',s.c.x]],{w,h,sd:o.sd});ctx.drawImage(cv,0,cv.height-h,w,h,0,0,w,h);return V};
- return{gl,cv,prog,mesh,buf,update,draw};
+ return{gl,cv,max,samples,prog,mesh,buf,update,draw};
 }
 const project=(V,p,w,h)=>{const x=V[0]*p[0]+V[4]*p[1]+V[8]*p[2]+V[12],y=V[1]*p[0]+V[5]*p[1]+V[9]*p[2]+V[13],k=V[3]*p[0]+V[7]*p[1]+V[11]*p[2]+V[15];return[(x/k*.5+.5)*w,(.5-y/k*.5)*h]};

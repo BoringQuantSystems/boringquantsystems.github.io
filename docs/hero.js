@@ -25,7 +25,7 @@ HEROES.book=R=>{
  const at=p=>h.get(p)||0;
  function shape(dt){const b=F.b,m=F.mid;cx+=(m-cx)*Math.min(1,dt*.55);const base=Math.round(cx)-NX/2,a=Math.min(1,dt*9),av=Math.min(1,dt*7);let c=0;
   const set=(p,H)=>{const o=h.get(p),v=Math.min(1,Math.sqrt(b.size(p)/75)),w=vv.get(p)||0;h.set(p,o==null?H:o+(H-o)*a);vv.set(p,w+(v-w)*av)};
-  for(let p=Math.floor(b.bid);p>=base-2;p--){c+=b.size(p);set(p,lift(c))}c=0;for(let p=b.ask;p<=base+NX+2;p++){c+=b.size(p);set(p,lift(c))}for(let p=b.bid+1;p<b.ask;p++)set(p,0);
+  for(let p=Math.floor(b.bid);p>=base-2;p--){c+=b.size(p);set(p,lift(c))}c=0;for(let p=b.ask;p<=base+NX+2;p++){c+=b.size(p);set(p,lift(c))}/* a burst can empty one side: the best price is then infinite */for(let p=Math.max(b.bid+1,base-2),e=Math.min(b.ask,base+NX+3);p<e;p++)set(p,0);
   for(let i=0;i<NX;i++){const p=base+i;row[i*4]=at(p);row[i*4+1]=vv.get(p)||0;row[i*4+2]=p>=b.bid&&p<=b.ask?1:0;row[i*4+3]=base}
   if(h.size>1600)for(const p of h.keys())if(Math.abs(p-cx)>400){h.delete(p);vv.delete(p)}}
  const put=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,head,NX,1,gl.RGBA,gl.FLOAT,row);past[head].set(row)};
