@@ -4,31 +4,10 @@
 
 `boringquantsystems.github.io` is the BoringQuantSystems website: exact, reproducible engines for markets. A machine-made house.
 
-The page is plain HTML and JavaScript in `docs/`, with no build step and no library. It opens on a live
-order book that runs in the browser.
+The page is plain HTML and JavaScript in `docs/`. It opens on a live order book that runs in the browser.
 
-| File                         | What it holds                             |
-| ---------------------------- | ----------------------------------------- |
-| `docs/index.html`            | text and styles                           |
-| `docs/site.js`               | the project cards: names, lines and links |
-| `docs/book.js`               | the order book and the random order flow  |
-| `docs/hero.js`               | how the opening draws the book            |
-| `docs/models.js`             | the 3D object on each card                |
-| `docs/gl.js`, `docs/page.js` | the renderer and the page logic           |
-
-## Check it
-
-```
-mise run check
-python3 -m http.server -d docs
-```
-
-The check runs `tests/book.js` and reads every script for syntax errors. The test sends 200,000
-random events to the order book and compares every trade with a slow, separate version of the rules.
-
-## Pages
-
-Source: `main`, folder `/docs`.
+These are the published files. They are copied here from another repository, so a change made here is overwritten by the
+next copy.
 
 ## Licence
 
