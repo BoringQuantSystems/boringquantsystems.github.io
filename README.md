@@ -7,14 +7,14 @@
 The page is plain HTML and JavaScript in `docs/`, with no build step and no library. It opens on a live
 order book that runs in the browser.
 
-| File | What it holds |
-| --- | --- |
-| `docs/index.html` | text and styles |
-| `docs/site.js` | the project cards: names, lines and links |
-| `docs/book.js` | the order book and the random order flow |
-| `docs/hero.js` | how the opening draws the book |
-| `docs/models.js` | the 3D object on each card |
-| `docs/gl.js`, `docs/page.js` | the renderer and the page logic |
+| File                         | What it holds                             |
+| ---------------------------- | ----------------------------------------- |
+| `docs/index.html`            | text and styles                           |
+| `docs/site.js`               | the project cards: names, lines and links |
+| `docs/book.js`               | the order book and the random order flow  |
+| `docs/hero.js`               | how the opening draws the book            |
+| `docs/models.js`             | the 3D object on each card                |
+| `docs/gl.js`, `docs/page.js` | the renderer and the page logic           |
 
 ## Check it
 
